@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa Mental – Teoria da Contabilidade</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #14171f;
+    --card: #1a1e28;
+    --border: #252a38;
+    --accent1: #e8c97e; /* gold */
+    --accent2: #6eb5ff; /* blue */
+    --accent3: #7ee8c0; /* teal */
+    --accent4: #ff8a7e; /* coral */
+    --accent5: #c07eee; /* purple */
+    --accent6: #7eee9a; /* green */
+    --text: #e2e6f0;
+    --muted: #7a8099;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    text-align: center;
+    padding: 3rem 1rem 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  header .label {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent1);
+    margin-bottom: 0.5rem;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent1) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+  }
+
+  header .sub {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 0.6rem;
+    letter-spacing: 0.05em;
+  }
+
+  .divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    margin: 1rem auto 0;
+    border-radius: 2px;
+  }
+
+  /* ── Grid Layout ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.2rem;
+    padding: 2rem 1.5rem 4rem;
+    max-width: 1300px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem 1.5rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    cursor: default;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 14px 14px 0 0;
+  }
+
+  /* accent colors per card */
+  .card.gold::before  { background: var(--accent1); }
+  .card.blue::before  { background: var(--accent2); }
+  .card.teal::before  { background: var(--accent3); }
+  .card.coral::before { background: var(--accent4); }
+  .card.purple::before{ background: var(--accent5); }
+  .card.green::before { background: var(--accent6); }
+
+  .card-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.6rem;
+    display: block;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    line-height: 1.25;
+  }
+  .card.gold   .card-title { color: var(--accent1); }
+  .card.blue   .card-title { color: var(--accent2); }
+  .card.teal   .card-title { color: var(--accent3); }
+  .card.coral  .card-title { color: var(--accent4); }
+  .card.purple .card-title { color: var(--accent5); }
+  .card.green  .card-title { color: var(--accent6); }
+
+  .card-date {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  /* Items list */
+  ul.items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  ul.items li {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: #b8bdd0;
+    padding-left: 1.1rem;
+    position: relative;
+  }
+
+  ul.items li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    font-weight: 700;
+  }
+
+  .card.gold   ul.items li::before { color: var(--accent1); }
+  .card.blue   ul.items li::before { color: var(--accent2); }
+  .card.teal   ul.items li::before { color: var(--accent3); }
+  .card.coral  ul.items li::before { color: var(--accent4); }
+  .card.purple ul.items li::before { color: var(--accent5); }
+  .card.green  ul.items li::before { color: var(--accent6); }
+
+  /* Sub-section inside card */
+  .sub-section {
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .sub-title {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.45rem;
+    color: var(--muted);
+  }
+
+  /* Table inside card */
+  .mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .mini-table th {
+    font-weight: 500;
+    font-size: 0.65rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0.3rem 0.4rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mini-table td {
+    padding: 0.3rem 0.4rem;
+    color: #b8bdd0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    line-height: 1.4;
+    vertical-align: top;
+  }
+
+  /* Tags */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+  }
+
+  .tag {
+    font-size: 0.68rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .card.gold   .tag { background: rgba(232,201,126,0.12); color: var(--accent1); }
+  .card.blue   .tag { background: rgba(110,181,255,0.12); color: var(--accent2); }
+  .card.teal   .tag { background: rgba(126,232,192,0.12); color: var(--accent3); }
+  .card.coral  .tag { background: rgba(255,138,126,0.12); color: var(--accent4); }
+  .card.purple .tag { background: rgba(192,126,238,0.12); color: var(--accent5); }
+  .card.green  .tag { background: rgba(126,238,154,0.12); color: var(--accent6); }
+
+  /* wide card spanning 2 cols */
+  .wide { grid-column: span 2; }
+  @media (max-width: 640px) { .wide { grid-column: span 1; } }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--muted);
+    padding-bottom: 2rem;
+    letter-spacing: 0.08em;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Entry animation */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .card:nth-child(1)  { animation-delay: 0.05s; }
+  .card:nth-child(2)  { animation-delay: 0.10s; }
+  .card:nth-child(3)  { animation-delay: 0.15s; }
+  .card:nth-child(4)  { animation-delay: 0.20s; }
+  .card:nth-child(5)  { animation-delay: 0.25s; }
+  .card:nth-child(6)  { animation-delay: 0.30s; }
+  .card:nth-child(7)  { animation-delay: 0.35s; }
+  .card:nth-child(8)  { animation-delay: 0.40s; }
+  .card:nth-child(9)  { animation-delay: 0.45s; }
+  .card:nth-child(10) { animation-delay: 0.50s; }
+  .card:nth-child(11) { animation-delay: 0.55s; }
+  .card:nth-child(12) { animation-delay: 0.60s; }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="label">1º Bimestre · 2026</p>
+  <h1>Teoria da Contabilidade</h1>
+  <p class="sub">Mapa Mental — Aulas de 05/03 a 23/04</p>
+  <div class="divider"></div>
+</header>
+
+<div class="grid">
+
+  <!-- 1. Origem -->
+  <div class="card gold">
+    <span class="card-icon">🏛️</span>
+    <p class="card-date">05/03/2026</p>
+    <h2 class="card-title">Origem e Evolução da Contabilidade no Brasil</h2>
+    <ul class="items">
+      <li>Escola Italiana — Patrimonialismo</li>
+      <li>Influência Norte-Americana — foco no mercado</li>
+      <li>Evolução legislativa — Lei nº 6.404/1976</li>
+      <li>Órgão regulador: Conselho Federal de Contabilidade (CFC)</li>
+    </ul>
+    <div class="sub-section">
+      <p class="sub-title">Pilares da profissão</p>
+      <div class="tags">
+        <span class="tag">Doutrina</span>
+        <span class="tag">Lei</span>
+        <span class="tag">Profissão</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Princípios Fundamentais -->
+  <div class="card blue">
+    <span class="card-icon">📐</span>
+    <p class="card-date">05/03/2026</p>
+    <h2 class="card-title">Princípios Fundamentais (Res. CFC 750/93)</h2>
+    <ul class="items">
+      <li>Entidade</li>
+      <li>Continuidade</li>
+      <li>Competência</li>
+      <li>Prudência</li>
+      <li>Oportunidade</li>
+      <li>Registro pelo Valor Original</li>
+    </ul>
+    <div class="sub-section">
+      <p class="sub-title">Convenções Contábeis</p>
+      <ul class="items">
+        <li>Objetividade · Materialidade</li>
+        <li>Consistência · Conservadorismo</li>
+        <li><em>Função:</em> orientar aplicação prática dos princípios</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 3. Convergência Internacional -->
+  <div class="card teal">
+    <span class="card-icon">🌐</span>
+    <p class="card-date">05/03/2026</p>
+    <h2 class="card-title">Convergência Internacional</h2>
+    <ul class="items">
+      <li>Motivação: globalização + padronização internacional</li>
+      <li>Marco legal: Lei 11.638/2007</li>
+      <li>Criação do Comitê de Pronunciamentos Contábeis (CPC)</li>
+    </ul>
+    <div class="sub-section">
+      <p class="sub-title">CPC 00 (R2) — Estrutura Conceitual</p>
+      <ul class="items">
+        <li>Foco na tomada de decisão econômica</li>
+        <li>Objetivo: informações úteis para investidores, credores e usuários externos</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 4. Relação Princípios x CPC00 -->
+  <div class="card coral">
+    <span class="card-icon">🔁</span>
+    <p class="card-date">05/03/2026</p>
+    <h2 class="card-title">Relação: Princípios Antigos × CPC 00</h2>
+    <table class="mini-table">
+      <thead>
+        <tr><th>Princípio Antigo</th><th>CPC 00</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Entidade</td><td>Premissa implícita da entidade que reporta</td></tr>
+        <tr><td>Continuidade</td><td>Premissa básica do relatório financeiro</td></tr>
+        <tr><td>Competência</td><td>Base de competência mantida</td></tr>
+        <tr><td>Prudência</td><td>Reintroduzida como prudência cautelosa (neutralidade)</td></tr>
+        <tr><td>Oportunidade</td><td>Relaciona-se com tempestividade</td></tr>
+        <tr><td>Registro pelo Valor Original</td><td>Substituído por vários métodos de mensuração</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 5. Evolução Histórica -->
+  <div class="card purple">
+    <span class="card-icon">📅</span>
+    <p class="card-date">05/03/2026</p>
+    <h2 class="card-title">Evolução Histórica (3 Fases)</h2>
+    <ul class="items">
+      <li><strong>① Doutrinadora</strong> — predominância patrimonialista</li>
+      <li><strong>② Legalista</strong> (1976–2007) — forte influência da Lei das S.A.</li>
+      <li><strong>③ Internacional</strong> (2007–atual) — convergência às IFRS; foco na utilidade da informação</li>
+    </ul>
+  </div>
+
+  <!-- 6. Teoria da Contabilidade & Sociedade -->
+  <div class="card green">
+    <span class="card-icon">⚖️</span>
+    <p class="card-date">12/03/2026</p>
+    <h2 class="card-title">Contabilidade e Sociedade: Imperativo da Mediação</h2>
+    <ul class="items">
+      <li>Papel: oferecer modelo de informação para reduzir conflitos de apropriação de bens/serviços</li>
+      <li>Métricas contábeis formam <em>mapa de marcadores</em> que alinham objetivos e reduzem conflitos</li>
+      <li>Perfil: equidistante dos interesses dos agentes econômicos</li>
+    </ul>
+    <div class="sub-section">
+      <p class="sub-title">Legitimidade do papel contábil (3 fundamentos)</p>
+      <ul class="items">
+        <li>(a) Autonomia Técnica e Científica</li>
+        <li>(b) Representação Corporativa</li>
+        <li>(c) Compreensão Ética e Social</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 7. Conhecimento, Ciência, Teoria -->
+  <div class="card gold">
+    <span class="card-icon">🔬</span>
+    <p class="card-date">12–15/03/2026</p>
+    <h2 class="card-title">Conhecimento, Ciência e Teoria da Contabilidade</h2>
+    <ul class="items">
+      <li>Ações fundamentais: <strong>Compreender · Criticar · Transformar</strong></li>
+      <li>Contabilidade é <em>ciência social</em> por sua atuação em fenômenos oriundos da movimentação e alocação de recursos sociais</li>
+    </ul>
+    <div class="sub-section">
+      <p class="sub-title">3 Processos Cognitivos (15/03)</p>
+      <ul class="items">
+        <li><strong>Criativo-Normativo:</strong> estrutura conceitual via observação formal e informal; paradigmas, modelos, aperfeiçoamento contínuo</li>
+        <li><strong>Descritivo-Positivo:</strong> empírico; observação → hipóteses → teste → verificação/rejeição</li>
+        <li><strong>Descritivo-Normativo:</strong> descreve fenômenos para orientar políticas e modelos contábeis</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 8. Processo Contábil -->
+  <div class="card blue">
+    <span class="card-icon">⚙️</span>
+    <p class="card-date">12/03 · 26/03/2026</p>
+    <h2 class="card-title">Essência e Forma no Processo Contábil</h2>
+    <ul class="items">
+      <li>Processo caracterizado por: <strong>Reconhecimento · Mensuração · Evidenciação</strong></li>
+      <li>Objeto: qualquer ação econômica com uma dessas características</li>
+    </ul>
+    <div class="sub-section">
+      <p class="sub-title">Reconhecimento</p>
+      <ul class="items">
+        <li>Classificação da ação de natureza econômica</li>
+      </ul>
+    </div>
+    <div class="sub-section">
+      <p class="sub-title">Mensuração</p>
+      <ul class="items">
+        <li>Custo histórico ou custo corrigido?</li>
+      </ul>
+    </div>
+    <div class="sub-section">
+      <p class="sub-title">Evidenciação</p>
+      <ul class="items">
+        <li>Demonstrar a usuários externos o processo de R&M</li>
+        <li>Tema polêmico: após divulgação pública, reconhecimento formal perde relevância?</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 9. Direito Romano x Consuetudinário -->
+  <div class="card teal">
+    <span class="card-icon">⚖️</span>
+    <p class="card-date">26/03/2026</p>
+    <h2 class="card-title">Direito Romano × Consuetudinário</h2>
+    <table class="mini-table">
+      <thead>
+        <tr><th>Aspecto</th><th>Romano (Code Law)</th><th>Consuetudinário (Common Law)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Origem das leis</td><td>Texto legal explícito</td><td>Costumes e tradições</td></tr>
+        <tr><td>Reconhecimento</td><td>Ativo só reconhecido após controle legal</td><td>Essência econômica da relação empresa/ativo</td></tr>
+        <tr><td>Mensuração</td><td>Custo histórico</td><td>Fair value (estimativa)</td></tr>
+        <tr><td>Evidenciação</td><td>Aspecto jurídico prevalece; reduz evidenciação</td><td>Maior ênfase na evidenciação</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 10. Governança Corporativa -->
+  <div class="card coral wide">
+    <span class="card-icon">🏢</span>
+    <p class="card-date">09/04/2026</p>
+    <h2 class="card-title">Quebra de Assimetria Informacional & Governança Corporativa</h2>
+    <ul class="items">
+      <li>Contabilidade é instrumento para reduzir assimetria informacional</li>
+      <li>Gestores usam contabilidade para administrar informação do mercado de forma seletiva</li>
+    </ul>
+    <div class="sub-section">
+      <p class="sub-title">Dois Modelos de Governança</p>
+      <table class="mini-table">
+        <thead>
+          <tr><th>Modelo</th><th>Características</th><th>Ligado a</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Mercado de Capitais</td><td>Investidores adquirem títulos no mercado; sem influência direta; dependem de informações públicas; dispersão acionária</td><td>Common Law</td></tr>
+          <tr><td>Controle Interno (Insider)</td><td>Participação acionária significativa; influência direta na administração; empresa controlada por grupo familiar</td><td>Code Law</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sub-section">
+      <p class="sub-title">Propriedades da Informação Contábil</p>
+      <div class="tags">
+        <span class="tag">① Relevância dos Números Contábeis</span>
+        <span class="tag">② Oportunidade da Informação</span>
+        <span class="tag">③ Conservadorismo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. Ativos e Mensuração -->
+  <div class="card purple wide">
+    <span class="card-icon">💰</span>
+    <p class="card-date">23/04/2026</p>
+    <h2 class="card-title">Ativos e sua Mensuração</h2>
+    <ul class="items">
+      <li><strong>Conceito:</strong> ativo = potencial de benefícios líquidos que se espera obter de um agente</li>
+      <li>Para negócios: ativo sob controle da empresa, convertível em dinheiro</li>
+      <li>Pode ser corpóreo (veículo) ou incorpóreo (ar, marca)</li>
+    </ul>
+    <div class="sub-section">
+      <p class="sub-title">Métodos de Avaliação</p>
+      <table class="mini-table">
+        <thead>
+          <tr><th>Valores de Entrada</th><th>Valores de Saída</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Custo Histórico</td><td>Valor Realizável Líquido</td></tr>
+          <tr><td>Custo Histórico Corrigido</td><td>Valor de Liquidação</td></tr>
+          <tr><td>Custo Corrente</td><td>Equivalentes Correntes de Caixa</td></tr>
+          <tr><td>Custo Corrente Corrigido</td><td>Valor Presente Líquido</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sub-section">
+      <p class="sub-title">Premissas de Avaliação</p>
+      <ul class="items">
+        <li>(1) Montante monetário dos fluxos futuros de benefícios líquidos</li>
+        <li>(2) Momento da ocorrência dos fluxos futuros e sacrifícios necessários</li>
+        <li>(3) Taxa de desconto para trazer fluxos futuros a valor presente</li>
+      </ul>
+    </div>
+    <div class="sub-section">
+      <p class="sub-title">Valores de Saída — Destaques</p>
+      <ul class="items">
+        <li><strong>Valor Realizável Líquido:</strong> valor líquido recebido em situação normal; considera custos de baixa</li>
+        <li><strong>Equivalente Corrente de Caixa:</strong> valor convertido em dinheiro em liquidação ordenada</li>
+        <li><strong>Valor de Liquidação:</strong> situação de descontinuação — valor pago para saldar compromissos</li>
+        <li><strong>Valor Presente Líquido:</strong> expressão matemática da definição de ativo; rendas líquidas ao longo do tempo trazidas a VP</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<footer>Teoria da Contabilidade · 1º Bim 2026 · Notas de aula</footer>
+
+</body>
+</html>
