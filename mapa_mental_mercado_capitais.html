@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa Mental – Mercado de Capitais</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #14171f;
+    --card: #1a1e28;
+    --border: #252a38;
+    --accent1: #e8c97e;
+    --accent2: #6eb5ff;
+    --accent3: #7ee8c0;
+    --accent4: #ff8a7e;
+    --accent5: #c07eee;
+    --accent6: #7eee9a;
+    --text: #e2e6f0;
+    --muted: #7a8099;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    text-align: center;
+    padding: 3rem 1rem 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+  header .label {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent1);
+    margin-bottom: 0.5rem;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent2) 0%, var(--accent3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+  }
+  header .sub {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 0.6rem;
+    letter-spacing: 0.05em;
+  }
+  .divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent3));
+    margin: 1rem auto 0;
+    border-radius: 2px;
+  }
+
+  /* ── Section Labels ── */
+  .section-label {
+    grid-column: 1 / -1;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0.5rem 0.2rem 0;
+    border-top: 1px solid var(--border);
+    margin-top: 0.5rem;
+  }
+
+  /* ── Grid ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.2rem;
+    padding: 2rem 1.5rem 4rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem 1.5rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    cursor: default;
+    animation: fadeUp 0.5s ease both;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .card.gold::before   { background: var(--accent1); }
+  .card.blue::before   { background: var(--accent2); }
+  .card.teal::before   { background: var(--accent3); }
+  .card.coral::before  { background: var(--accent4); }
+  .card.purple::before { background: var(--accent5); }
+  .card.green::before  { background: var(--accent6); }
+
+  .card-icon  { font-size: 1.5rem; margin-bottom: 0.6rem; display: block; }
+  .card-date  { font-size: 0.65rem; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; margin-bottom: 0.8rem; }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem; font-weight: 700;
+    margin-bottom: 1rem; line-height: 1.25;
+  }
+  .card.gold   .card-title { color: var(--accent1); }
+  .card.blue   .card-title { color: var(--accent2); }
+  .card.teal   .card-title { color: var(--accent3); }
+  .card.coral  .card-title { color: var(--accent4); }
+  .card.purple .card-title { color: var(--accent5); }
+  .card.green  .card-title { color: var(--accent6); }
+
+  ul.items { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; }
+  ul.items li { font-size: 0.82rem; line-height: 1.5; color: #b8bdd0; padding-left: 1.1rem; position: relative; }
+  ul.items li::before { content: '›'; position: absolute; left: 0; font-weight: 700; }
+  .card.gold   ul.items li::before { color: var(--accent1); }
+  .card.blue   ul.items li::before { color: var(--accent2); }
+  .card.teal   ul.items li::before { color: var(--accent3); }
+  .card.coral  ul.items li::before { color: var(--accent4); }
+  .card.purple ul.items li::before { color: var(--accent5); }
+  .card.green  ul.items li::before { color: var(--accent6); }
+
+  .sub-section { margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid var(--border); }
+  .sub-title { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.45rem; color: var(--muted); }
+
+  .mini-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; margin-top: 0.5rem; }
+  .mini-table th { font-weight: 500; font-size: 0.65rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); padding: 0.3rem 0.4rem; text-align: left; border-bottom: 1px solid var(--border); }
+  .mini-table td { padding: 0.3rem 0.4rem; color: #b8bdd0; border-bottom: 1px solid rgba(255,255,255,0.04); line-height: 1.4; vertical-align: top; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+  .tag  { font-size: 0.68rem; padding: 0.2rem 0.6rem; border-radius: 999px; font-weight: 500; letter-spacing: 0.04em; }
+  .card.gold   .tag { background: rgba(232,201,126,0.12); color: var(--accent1); }
+  .card.blue   .tag { background: rgba(110,181,255,0.12); color: var(--accent2); }
+  .card.teal   .tag { background: rgba(126,232,192,0.12); color: var(--accent3); }
+  .card.coral  .tag { background: rgba(255,138,126,0.12); color: var(--accent4); }
+  .card.purple .tag { background: rgba(192,126,238,0.12); color: var(--accent5); }
+  .card.green  .tag { background: rgba(126,238,154,0.12); color: var(--accent6); }
+
+  /* formula box */
+  .formula-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.78rem;
+    font-family: 'IBM Plex Sans', monospace;
+    color: #e2e6f0;
+    margin-top: 0.5rem;
+    line-height: 1.6;
+  }
+
+  .wide  { grid-column: span 2; }
+  .wide3 { grid-column: span 3; }
+  @media (max-width: 640px) {
+    .wide, .wide3 { grid-column: span 1; }
+  }
+
+  footer {
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--muted);
+    padding-bottom: 2rem;
+    letter-spacing: 0.08em;
+    position: relative;
+    z-index: 1;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card:nth-child(1)  { animation-delay: 0.04s; }
+  .card:nth-child(2)  { animation-delay: 0.08s; }
+  .card:nth-child(3)  { animation-delay: 0.12s; }
+  .card:nth-child(4)  { animation-delay: 0.16s; }
+  .card:nth-child(5)  { animation-delay: 0.20s; }
+  .card:nth-child(6)  { animation-delay: 0.24s; }
+  .card:nth-child(7)  { animation-delay: 0.28s; }
+  .card:nth-child(8)  { animation-delay: 0.32s; }
+  .card:nth-child(9)  { animation-delay: 0.36s; }
+  .card:nth-child(10) { animation-delay: 0.40s; }
+  .card:nth-child(11) { animation-delay: 0.44s; }
+  .card:nth-child(12) { animation-delay: 0.48s; }
+  .card:nth-child(13) { animation-delay: 0.52s; }
+  .card:nth-child(14) { animation-delay: 0.56s; }
+  .card:nth-child(15) { animation-delay: 0.60s; }
+  .card:nth-child(16) { animation-delay: 0.64s; }
+  .card:nth-child(17) { animation-delay: 0.68s; }
+  .card:nth-child(18) { animation-delay: 0.72s; }
+  .card:nth-child(19) { animation-delay: 0.76s; }
+  .card:nth-child(20) { animation-delay: 0.80s; }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="label">1º Bimestre · 2026</p>
+  <h1>Mercado de Capitais</h1>
+  <p class="sub">Mapa Mental — Aulas de 13/03 a 06/05</p>
+  <div class="divider"></div>
+</header>
+
+<div class="grid">
+
+  <!-- ══ BLOCO 1: ORIGEM DA MOEDA ══ -->
+  <div class="card gold wide">
+    <span class="card-icon">🪙</span>
+    <p class="card-date">13/03/2026</p>
+    <h2 class="card-title">Origem da Moeda</h2>
+    <ul class="items">
+      <li>Escambo (trocas) → moeda-mercadoria: pele de animais, gado, chá, sal etc.</li>
+      <li>Há pelo menos 2.500 anos seres humanos cunhavam moedas; origem no vale do Indo e na China</li>
+      <li>VII a.C.: lingotes de bronze ou barras de ferro; IX a.C.: pesas de prata; VI a.C.: rio Hermes (liga natural eletro — 1º metal para cunhar)</li>
+      <li>Rei Aliates da Lídia (610–561 a.C.): 1ª autoridade a emitir moedas com monograma</li>
+      <li>Rei Cresus (561–548 a.C.): 1ª cunhagem bimetálica; V a.C.: primeiras emissões em bronze</li>
+      <li>Alexandre III, o Grande: moeda como propaganda — Héracles no anverso, Zeus no trono</li>
+      <li>1609: Amsterdã — Banco Municipal dá credibilidade e garantias de qualidade; surgimento do Sistema Bancário</li>
+      <li>Crise de 29: abandono do lastro em ouro (exceto EUA até 1971)</li>
+    </ul>
+    <div class="sub-section">
+      <p class="sub-title">Criação de Moeda pelos Bancos — Efeito Multiplicador</p>
+      <ul class="items">
+        <li>Compulsório de 20%: depósito de R$ 2.000 → expansão monetária de R$ 10.000</li>
+        <li>Para cada R$ 1,00 depositado → expansão de R$ 5,00</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══ BLOCO 2: MERCADOS ══ -->
+  <div class="card blue">
+    <span class="card-icon">📊</span>
+    <p class="card-date">17/03/2026</p>
+    <h2 class="card-title">Tipos de Mercados</h2>
+    <ul class="items">
+      <li><strong>Bens e Serviços:</strong> políticas fiscais (impostos e subsídios)</li>
+      <li><strong>Moeda / Monetário:</strong> políticas monetárias (juros, compulsório, câmbio)</li>
+    </ul>
+  </div>
+
+  <!-- ══ BLOCO 3: SISTEMA FINANCEIRO NACIONAL ══ -->
+  <div class="card teal wide">
+    <span class="card-icon">🏦</span>
+    <p class="card-date">17/03/2026</p>
+    <h2 class="card-title">Sistema Financeiro Nacional (SFN)</h2>
+    <div class="sub-section">
+      <p class="sub-title">Subsistema Normativo</p>
+      <ul class="items">
+        <li><strong>CMN</strong> — Conselho Monetário Nacional: órgão máximo; formula política da moeda e do crédito</li>
+        <li><strong>Banco Central do Brasil (BCB):</strong> criado pela Lei nº 4.595/1964; autarquia federal vinculada ao Min. Fazenda. Objetivos: executar normas do CMN, zelar pela liquidez, manter reservas internacionais, garantir estabilidade do SFN</li>
+        <li><strong>CVM — Comissão de Valores Mobiliários:</strong> Lei nº 6.385; regula bolsas, companhias abertas, fundos e derivativos; em 2002, tornou-se agência reguladora autônoma e independente</li>
+      </ul>
+    </div>
+    <div class="sub-section">
+      <p class="sub-title">Subsistema Operativo (27/03)</p>
+      <ul class="items">
+        <li>Instituições financeiras públicas e privadas que atuam no mercado</li>
+        <li><strong>Bancos Comerciais:</strong> captação de depósitos à vista; visam lucro; financiam comércio, indústria e PF a curto/médio prazo. Ex: CEF, BB, cooperativas de crédito</li>
+        <li><strong>Bancos Múltiplos:</strong> Res. 1.524/88 BCB/CMN; uma só instituição com personalidade jurídica própria; balanço único; mantém vantagens de instituição separada</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══ BLOCO 4: INTERMEDIÁRIOS ══ -->
+  <div class="card coral wide">
+    <span class="card-icon">🔗</span>
+    <p class="card-date">24/03/2026</p>
+    <h2 class="card-title">Intermediários e Instituições do Mercado</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div>
+        <p class="sub-title">Corretoras de Valores (Múltiplos)</p>
+        <ul class="items">
+          <li>Instituições típicas do mercado acionário</li>
+          <li>Intermediárias entre compradores e vendedores de ações</li>
+          <li>Administram carteiras, fundos mútuos, clubes de investimento</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">Distribuidoras de Títulos e VM</p>
+        <ul class="items">
+          <li>Atuam no mercado de ações e valores mobiliários</li>
+          <li>Desde 02/03/2009, BCB e CVM autorizaram acesso direto</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">Leasing (Arrendamento Mercantil)</p>
+        <ul class="items">
+          <li>Lucro vem da utilização do equipamento; semelhante à locação</li>
+          <li>No final: renovar, adquirir pelo valor residual ou devolver</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">APE — Associações de Poupança e Empréstimo</p>
+        <ul class="items">
+          <li>Sociedades civis de propriedade comum dos associados</li>
+          <li>Operações ativas: financiamentos imobiliários</li>
+          <li>Operações passivas: cadernetas de poupança</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">BNDES</p>
+        <ul class="items">
+          <li>Repassador de recursos do Governo Federal</li>
+          <li>Instrumento de política de desenvolvimento regional</li>
+          <li>Financiamentos de longo prazo</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">CBLC / Clearing</p>
+        <ul class="items">
+          <li>Usada desde 16/11/1998 pela BM&F IBovespa</li>
+          <li>Atividades: compensação, liquidação, custódia e controle de risco (à vista, a termo e opções)</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">Factoring</p>
+        <ul class="items">
+          <li>Desconto de cheques pré-datados como duplicatas</li>
+          <li>Desde jan/1997, bancos podem emprestar com garantia de cheques pré-datados</li>
+          <li>Empresas de factoring também são clientes dos bancos</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">Fundos de Dotação / Bancos</p>
+        <ul class="items">
+          <li>Bancos: investem via empréstimos; lucro da margem de juros</li>
+          <li>Fundos de Dotação: organizações sem fins lucrativos; renda estável com risco moderado</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ BLOCO 5: BOLSAS DE VALORES ══ -->
+  <div class="card purple wide">
+    <span class="card-icon">📈</span>
+    <p class="card-date">24/03/2026</p>
+    <h2 class="card-title">Bolsas de Valores — Histórico e Evolução</h2>
+    <ul class="items">
+      <li>Remonta à época dos Gregos e Romanos; até séc. XVII: compra/venda de moedas, letras de câmbio e metais preciosos</li>
+      <li>Palavra "Bolsa" origina-se em Bruges, Bélgica — reuniões na casa do Barão Van der Burse (brasão: 3 bolsas)</li>
+      <li>1ª Bolsa de Valores: Bourse de Paris, 1641; Bolsa de Fundos Públicos de Londres, 1698</li>
+      <li>Decreto nº 7 (14/07/1845): "Corretor Oficial de Fundos Públicos" regulamentado; Bolsa Oficial de Títulos de São Paulo: 1895</li>
+    </ul>
+    <div class="sub-section">
+      <p class="sub-title">História da Bovespa → B3</p>
+      <ul class="items">
+        <li>1890: Bolsa Livre; 1960: Bolsa de Valores (mutualizada, sem fins lucrativos); década de 1970: registro automatizado</li>
+        <li>1980: criação dos fundos mútuos e desmaterialização da custódia; 1990: pregão de viva voz + CATS (eletrônico renda variável)</li>
+        <li>Meados de 1990: sistema da Bolsa de Paris (Atos Euronext) + CBLC; 2000: única para renda variável no Brasil</li>
+        <li>2000: Novo Mercado e Níveis 1 e 2 de Governança Corporativa; 2001: Bovespafix; 2002: SOMA + MBO</li>
+        <li>2005: mercado totalmente eletrônico</li>
+        <li><strong>2008:</strong> Bovespa + BM&F = BM&FBovespa</li>
+        <li><strong>2017:</strong> BM&FBovespa + Cetip = <strong>B3 (Brasil·Bolsa·Balcão)</strong> — companhia de infraestrutura de mercado financeiro de classe mundial</li>
+      </ul>
+    </div>
+    <div class="sub-section">
+      <p class="sub-title">Formas de Negociação</p>
+      <ul class="items">
+        <li><strong>Viva voz:</strong> representantes das corretoras apregoam ofertas em tempo real</li>
+        <li><strong>Sistema Eletrônico:</strong> corretoras realizam ofertas por terminais de computador</li>
+        <li><strong>Call System:</strong> bolsas menores; operadores em volta de balcão circular; intervalo definido pelo diretor</li>
+        <li><strong>Trading Post:</strong> negócios feitos simultaneamente em postos pré-fixados; adotado pelas maiores bolsas</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══ BLOCO 6: FUNDOS ══ -->
+  <div class="card green wide">
+    <span class="card-icon">💼</span>
+    <p class="card-date">24/03 · 07/04/2026</p>
+    <h2 class="card-title">Fundos de Investimento</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div>
+        <p class="sub-title">Fundos de Renda Fixa DI</p>
+        <ul class="items">
+          <li>RDB — Recibo de Depósito Bancário</li>
+          <li>CDB — Certificado de Depósito Bancário</li>
+          <li>CDI — Certificado de Depósito Interbancário</li>
+          <li>Debêntures</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">Fundos de Investimentos Financeiros (FIFs)</p>
+        <ul class="items">
+          <li>Constituídos na forma de condomínio; participantes adquirem cotas</li>
+          <li>Administração nos seus estatutos; IF administradora com departamento técnico</li>
+          <li>Ex: FIF RF 30/60 dias, FIF Curto Prazo, FIF/FAC, FMIA, FMIA-CL</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">Tipos por Objetivo</p>
+        <ul class="items">
+          <li><strong>Renda Fixa:</strong> CDB, debêntures, letras de câmbio, títulos de governo</li>
+          <li><strong>Renda Variável:</strong> ações e outros ativos com maior risco/retorno</li>
+          <li><strong>Mistos:</strong> carteira composta de RF e RV</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">Tipos por Amplitude</p>
+        <ul class="items">
+          <li><strong>Abertos:</strong> acesso ao público; resgates a qualquer momento</li>
+          <li><strong>Fechados:</strong> grupo selecionado; resgates após alguns anos</li>
+          <li>Fundos Exclusivos: extintos em 1997, retornaram em 2004 (mínimo R$ 10 mi)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="sub-section">
+      <p class="sub-title">Mercado de Balcão (07/04)</p>
+      <ul class="items">
+        <li>Mercado de títulos sem lugar fixo para transações</li>
+        <li>Negociados por empresas não registradas em bolsas; sem garantias de bolsas de valores</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══ BLOCO 7: MERCADO DE CAPITAIS ══ -->
+  <div class="card gold">
+    <span class="card-icon">🏗️</span>
+    <p class="card-date">20/04/2026</p>
+    <h2 class="card-title">Mercado de Capitais</h2>
+    <ul class="items">
+      <li>Conjunto de instituições financeiras que negociam títulos para capitalizar empresas e dar liquidez aos títulos emitidos</li>
+      <li>Participantes: bolsas, bancos de investimento, distribuidoras e corretoras</li>
+      <li>Órgãos reguladores: CMN, Bacen, CTMC e CVM</li>
+    </ul>
+    <div class="sub-section">
+      <p class="sub-title">Abertura de Capital</p>
+      <ul class="items">
+        <li>Empresa capta recursos estáveis (não exigíveis)</li>
+        <li>Reduz dependência de financiamentos de curto prazo</li>
+      </ul>
+    </div>
+    <div class="sub-section">
+      <p class="sub-title">Vantagens da Abertura</p>
+      <ul class="items">
+        <li>Crescer sem se endividar</li>
+        <li>Ações em bolsa dão liquidez patrimonial</li>
+        <li>Ampliar produção (economia de escala)</li>
+        <li>Administração separada do controle familiar</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══ BLOCO 8: ETAPAS / IPO ══ -->
+  <div class="card blue wide">
+    <span class="card-icon">🚀</span>
+    <p class="card-date">20/04/2026</p>
+    <h2 class="card-title">Processo de Abertura de Capital e IPO</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div>
+        <p class="sub-title">4 Etapas da Abertura</p>
+        <ul class="items">
+          <li><strong>1ª Decisão:</strong> empresário avalia abertura como estratégia de crescer</li>
+          <li><strong>2ª Preparação:</strong> aspectos econômicos, financeiros e jurídicos (fusões, cisões, holding etc.)</li>
+          <li><strong>3ª Escolha do Underwriter:</strong> contratação do intermediário financeiro responsável pelo lançamento</li>
+          <li><strong>4ª Lançamento:</strong> teste de mercado, vendendo ações ao público</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">Processo e Bookbuilding</p>
+        <ul class="items">
+          <li>Empresa se registra na CVM como companhia aberta (S.A.)</li>
+          <li>Underwriter elabora Prospecto de Distribuição; CVM não emite juízo de valor</li>
+          <li><strong>Bookbuilding:</strong> investidores indicam quantidade e preço máximo; preço final = ponto de maximização</li>
+          <li><strong>Oferta de Varejo:</strong> mínimo 10% destinado a pessoas físicas; rateio se demanda > oferta</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">IPO — Initial Public Offering</p>
+        <ul class="items">
+          <li>Primeiro registro de ações em bolsa ou MBO</li>
+          <li><strong>Primário:</strong> emissão de novas ações; recursos vão para a empresa</li>
+          <li><strong>Secundário:</strong> venda de ações existentes; empresa não recebe recursos</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">Tipos de Underwriting</p>
+        <ul class="items">
+          <li><strong>Firme (puro):</strong> instituição subscreve toda emissão e assume risco integralmente</li>
+          <li><strong>Stand by (residual):</strong> tenta vender por um período; ao final subscreve o restante ou devolve</li>
+          <li><strong>Best effort:</strong> esforça-se para vender o máximo; risco de insucesso recai sobre emissora</li>
+        </ul>
+        <p class="sub-title" style="margin-top:0.6rem">Custos do Underwriting</p>
+        <ul class="items">
+          <li>Taxa de coordenação: 0,5% a 1%</li>
+          <li>Taxa de garantia: 3% a 5%</li>
+          <li>Taxa de colocação: 2% a 4%</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ BLOCO 9: TÍTULOS DO MC ══ -->
+  <div class="card teal wide">
+    <span class="card-icon">📄</span>
+    <p class="card-date">24/04/2026</p>
+    <h2 class="card-title">Títulos do Mercado de Capitais</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div>
+        <p class="sub-title">Companhia Aberta</p>
+        <ul class="items">
+          <li>Promove colocação de valores mobiliários em bolsas (Lei 6.404/76)</li>
+          <li>Títulos: bônus de subscrição, debêntures, ações etc.</li>
+          <li><strong>Bônus de subscrição:</strong> autorizam subscrever novas ações</li>
+          <li><strong>Recibos de subscrição:</strong> comprova direito, pode ser negociado em bolsa</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">Notas Promissórias (Commercial Papers)</p>
+        <ul class="items">
+          <li>Títulos de curto prazo para capital de giro</li>
+          <li>S/A capital fechada: prazo máximo 180 dias</li>
+          <li>S/A capital aberta: prazo máximo 360 dias</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">Debêntures</p>
+        <ul class="items">
+          <li>Títulos de dívida de médio e longo prazo; direito de crédito contra emissora</li>
+          <li>Condições na escritura de emissão (prazo, garantias, juros etc.)</li>
+        </ul>
+        <p class="sub-title" style="margin-top:0.5rem">Tipos de Debêntures</p>
+        <ul class="items">
+          <li><strong>Conversíveis em ações:</strong> convertidas em ações da emissora</li>
+          <li><strong>Simples:</strong> resgatadas no vencimento</li>
+          <li><strong>Permutáveis:</strong> transformadas em ações de outra empresa ou bens</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">Tipos de Garantia (Debêntures)</p>
+        <ul class="items">
+          <li><strong>Real:</strong> hipoteca, penhor ou anticrese</li>
+          <li><strong>Flutuante:</strong> privilégio sobre ativos; preferência no pagamento</li>
+          <li><strong>Quirográficas:</strong> sem preferência; pagas por rateio na falência</li>
+          <li><strong>Subordinadas:</strong> só precedem acionistas na liquidação</li>
+        </ul>
+        <p class="sub-title" style="margin-top:0.5rem">Formas de Remuneração</p>
+        <ul class="items">
+          <li>Juros fixos ou variáveis, participação e/ou prêmios</li>
+          <li>Principais indexadores: IGP-M ou CDI</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ BLOCO 10: AÇÕES ══ -->
+  <div class="card coral wide">
+    <span class="card-icon">📉</span>
+    <p class="card-date">24/04/2026</p>
+    <h2 class="card-title">Ações — Tipos, Valores e Proventos</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div>
+        <p class="sub-title">Tipos de Ações</p>
+        <ul class="items">
+          <li><strong>Ordinárias (ON):</strong> concedem direito de voto nas assembleias</li>
+          <li><strong>Preferenciais (PN):</strong> preferência em dividendos ou reembolso; limite de 50% do capital; têm voto (salvo 3 anos sem dividendos ou no estatuto)</li>
+          <li><strong>Fruição/Gozo:</strong> direitos fixados em estatuto; surgem de amortização de ações</li>
+        </ul>
+        <p class="sub-title" style="margin-top:0.5rem">Formas de Emissão</p>
+        <ul class="items">
+          <li><strong>Nominativas registradas:</strong> registro em Livro de Registro</li>
+          <li><strong>Escriturais nominativas:</strong> administradas por instituição financeira</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">7 Tipos de Valor das Ações</p>
+        <ul class="items">
+          <li><strong>Mercado:</strong> cotação em bolsa (melhor indicador)</li>
+          <li><strong>Nominal:</strong> capital ÷ nº de ações (estatuto)</li>
+          <li><strong>Patrimonial:</strong> PL ÷ nº de ações</li>
+          <li><strong>Contábil:</strong> valor registrado nos livros</li>
+          <li><strong>Intrínseco:</strong> análise fundamentalista</li>
+          <li><strong>Liquidação:</strong> encerramento das atividades</li>
+          <li><strong>Subscrição:</strong> preço de emissão (≥ valor nominal)</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">Proventos e Remuneração</p>
+        <ul class="items">
+          <li><strong>Dividendos:</strong> distribuídos em dinheiro; mínimo legal 25% do lucro líquido; PN recebe 10% a mais que ON</li>
+          <li><strong>JCP — Juros sobre Capital Próprio:</strong> parcela do lucro; despesa dedutível p/ empresa; acionista paga IR</li>
+          <li><strong>Bonificações em Ações (filhotes):</strong> novas ações distribuídas pela incorporação de reservas</li>
+          <li><strong>Bonificações em dinheiro:</strong> distribuição de reservas não incorporadas</li>
+          <li><strong>Split (desdobramento):</strong> divide ações para aumentar liquidez; não altera capital total</li>
+          <li><strong>Inplit (agrupamento):</strong> reduz quantidade; aumenta valor unitário; não altera capital total</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">Prazos / Extinção das Ações</p>
+        <ul class="items">
+          <li><strong>Resgate:</strong> pagamento para retirar ação de circulação; valor mínimo = valor nominal</li>
+          <li><strong>Amortização:</strong> distribuição do valor ao acionista sem redução do capital social</li>
+          <li><strong>Reembolso:</strong> devolução do valor ao acionista dissidente de deliberação da assembleia</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ BLOCO 11: DIREITOS / DATAS ══ -->
+  <div class="card purple">
+    <span class="card-icon">📅</span>
+    <p class="card-date">28/04/2026</p>
+    <h2 class="card-title">Direitos de Subscrição e Datas de Proventos</h2>
+    <ul class="items">
+      <li>Direito de preferência de acionistas para adquirir novas ações em aumento de capital</li>
+      <li>Pode vender o direito em bolsa; prazo médio de 30 dias</li>
+      <li><strong>Sobras:</strong> ações não subscritas são relançadas</li>
+    </ul>
+    <div class="sub-section">
+      <p class="sub-title">4 Datas Chave</p>
+      <ul class="items">
+        <li><strong>Aprovação:</strong> reunião do Conselho para aprovar provento</li>
+        <li><strong>Data "Com":</strong> quem possui ação no fechamento recebe provento (ação "cheia")</li>
+        <li><strong>Data "Ex":</strong> a partir daqui a ação é negociada sem direito ao provento (ação "vazia")</li>
+        <li><strong>Pagamento:</strong> data de efetivação do pagamento</li>
+      </ul>
+    </div>
+    <div class="sub-section">
+      <p class="sub-title">Fórmulas Preço Ex-Direitos</p>
+      <div class="formula-box">
+        P.Ex/Bon = P.C/Bon ÷ (1 + b) &nbsp;&nbsp;b = proporção de novas ações<br>
+        P.Ex/Div = P.C/Div − d &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;d = dividendo por ação<br>
+        P.Ex/Sub = (P.C/Sub + s·(V+A)) ÷ (1+s)<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;s = % chamada · V = nominal · A = ágio
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ BLOCO 12: AGENTES E RISCOS ══ -->
+  <div class="card green wide">
+    <span class="card-icon">👥</span>
+    <p class="card-date">28/04/2026</p>
+    <h2 class="card-title">Agentes do Mercado e Tipos de Risco</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div>
+        <p class="sub-title">Acionistas</p>
+        <ul class="items">
+          <li><strong>Majoritário:</strong> controla a empresa (maioria dos votos)</li>
+          <li><strong>Minoritário:</strong> votos insuficientes para controle; direito a informações, lucros, recesso e fiscalização</li>
+        </ul>
+        <p class="sub-title" style="margin-top:0.5rem">Outros Agentes</p>
+        <ul class="items">
+          <li><strong>Especuladores:</strong> buscam ganhos de curto prazo; acompanham volatilidade</li>
+          <li><strong>Investidores:</strong> aplicam a médio/longo prazo; via corretora</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">Perfil do Investidor</p>
+        <ul class="items">
+          <li><strong>Conservador:</strong> aversão ao risco, curto prazo. Ex: poupança</li>
+          <li><strong>Moderado:</strong> aceita pouco risco; 10–15% em renda variável</li>
+          <li><strong>Agressivo:</strong> alta tolerância ao risco; maior parte em ações/fundos variáveis</li>
+        </ul>
+        <p class="sub-title" style="margin-top:0.5rem">Tipos de Risco</p>
+        <ul class="items">
+          <li><strong>Mercado:</strong> oscilação de preço por fatores econômicos, políticos ou da empresa</li>
+          <li><strong>Liquidez:</strong> dificuldade de vender ativo no preço e tempo desejado</li>
+          <li><strong>Crédito:</strong> risco do emissor não honrar o pagamento</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ BLOCO 13: INVESTIDORES ══ -->
+  <div class="card gold wide">
+    <span class="card-icon">🧑‍💼</span>
+    <p class="card-date">06/05/2026</p>
+    <h2 class="card-title">Investidores — Individuais, Profissionais e Clubes</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
+      <div>
+        <p class="sub-title">Investidores Individuais — Ciclo de Vida</p>
+        <ul class="items">
+          <li><strong>Fase inicial (jovem):</strong> principal ativo = capital humano; foco em seguro de vida e invalidez</li>
+          <li><strong>1ª grande aquisição:</strong> casa própria</li>
+          <li><strong>Meia-idade:</strong> riqueza migra para capital financeiro; aceita mais risco</li>
+          <li><strong>Pré-aposentadoria:</strong> tolerância ao risco diminui; migra para ativos seguros</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">Agentes Autônomos de Investimento</p>
+        <ul class="items">
+          <li>Pessoas físicas ou jurídicas prepostas de corretoras</li>
+          <li><strong>Permitido:</strong> prospecção, recebimento de ordens e informações sobre produtos</li>
+          <li><strong>Proibido:</strong> administração de carteiras, recomendação de produtos e consultoria em valores mobiliários</li>
+          <li>Credenciados pela ANCORD; autorizados pela CVM; lista pública no site da CVM</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">Clubes de Investimento</p>
+        <ul class="items">
+          <li>Condomínio de pessoas físicas com empregos comuns</li>
+          <li>Reúnem recursos para aplicar em títulos e valores mobiliários</li>
+          <li>3 a 50 membros; nenhum com mais de 40% do patrimônio da sociedade</li>
+        </ul>
+        <p class="sub-title" style="margin-top:0.5rem">Fundos Mútuos de Investimento</p>
+        <ul class="items">
+          <li>Reúnem poupanças sem vínculo associativo; condomínio de ações e títulos públicos</li>
+          <li>Administrados por banco de investimento ou corretora</li>
+          <li>Valor da cota = PL ÷ nº cotas emitidas; Res. BC 327/75</li>
+          <li>Mínimo 60% em ações ou debêntures conversíveis; 40% em títulos da dívida pública, letras de câmbio e depósitos</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ BLOCO 14: FUNDOS DE PENSÃO E SEGUROS ══ -->
+  <div class="card blue wide">
+    <span class="card-icon">🛡️</span>
+    <p class="card-date">06/05/2026</p>
+    <h2 class="card-title">Fundos de Pensão e Empresas de Seguros</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div>
+        <p class="sub-title">Fundos de Pensão — Contribuição Definida × Benefício Definido</p>
+        <table class="mini-table">
+          <thead>
+            <tr><th>Aspecto</th><th>Contribuição Definida</th><th>Benefício Definido</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Obrigação</td><td>Fazer contribuições estipuladas</td><td>Pagar benefício anual em fórmula</td></tr>
+            <tr><td>Risco</td><td>O empregado</td><td>A empresa</td></tr>
+            <tr><td>Gestão dos ativos</td><td>Empregado escolhe fundos</td><td>Empresa gerencia</td></tr>
+            <tr><td>Benefício</td><td>Depende do desempenho</td><td>Fixado (ex: 2% × último salário × anos de serviço)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <p class="sub-title">Empresas de Seguro (Não-Vida)</p>
+        <ul class="items">
+          <li>Investem prêmios cobrados antes de pagar sinistros; postura conservadora</li>
+          <li>Buscam proteção contra passivos previsíveis de longo prazo</li>
+        </ul>
+        <p class="sub-title" style="margin-top:0.5rem">Empresas de Seguro de Vida</p>
+        <ul class="items">
+          <li><strong>Seguro integral:</strong> benefício por morte + componente de poupança com taxa de juros fixa</li>
+          <li><strong>Seguro a termo:</strong> cobre apenas sinistro, sem acumulação</li>
+          <li><strong>Vida variável:</strong> benefício fixo por morte + valor financeiro investido em fundos (escolha do empregado)</li>
+          <li><strong>Vida universal:</strong> pode alterar prêmio e benefício conforme necessidade; taxa de juros acompanha mercado</li>
+          <li><strong>Vantagem fiscal:</strong> rendimentos tributados só no resgate</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ BLOCO 15: ADR / BDR ══ -->
+  <div class="card teal wide">
+    <span class="card-icon">🌎</span>
+    <p class="card-date">06/05/2026</p>
+    <h2 class="card-title">Investimentos Estrangeiros — ADRs e BDRs</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div>
+        <p class="sub-title">Histórico do Capital Estrangeiro no Brasil</p>
+        <ul class="items">
+          <li>1ª onda "smart money": 1991; Decreto-Lei 1401/75: Sociedades de Investimento (falhou)</li>
+          <li>Res. CMN 1289/87 — Fundo Brasil (Anexo II): mínimo 70% em ações de empresas abertas</li>
+          <li>Anexo IV à Res. 1289: Carteira de Investimento Capital Estrangeiro; cidadãos estrangeiros não compram diretamente ações da Bolsa BR</li>
+          <li>Fundo de RF Capital Estrangeiro (Res. 2028/93): cotas só para PJ exterior; mínimo 35% em títulos do Tesouro Nacional</li>
+          <li>Fundo de Privatização Capital Estrangeiro (Res. 1806 — 27/03/91): ações de empresas desestatizadas</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub-title">ADRs — American Depositary Receipts</p>
+        <ul class="items">
+          <li>Autorizado pelo Anexo V da Res. 1289 (18/05/92)</li>
+          <li>Empresas abertas brasileiras negociam ações internacionalmente via DRs; emitidas fora dos EUA = GDRs</li>
+          <li>Emissão e controle seguem normas da SEC</li>
+          <li><strong>3 partes:</strong> empresa emissora (S.A. no Brasil), banco custodiante (IF brasileira), banco depositário (banco norte-americano emissor do ADR)</li>
+        </ul>
+        <table class="mini-table" style="margin-top:0.6rem">
+          <thead><tr><th>Tipo</th><th>Ações</th><th>Exigências</th><th>Onde Negocia</th><th>Observações</th></tr></thead>
+          <tbody>
+            <tr><td>Nível I</td><td>Secundárias</td><td>Não exige adaptação à SEC</td><td>Mercado de balcão americano</td><td>Não permite captação</td></tr>
+            <tr><td>Nível II</td><td>Secundárias</td><td>Demonstrativos últimos 5 anos ao padrão americano</td><td>Bolsas americanas (após registro)</td><td>Não permite captação; visibilidade internacional</td></tr>
+            <tr><td>Nível III</td><td>Primárias ou secundárias</td><td>Idem II + formalidades adicionais</td><td>Bolsas americanas</td><td>Permite captação via oferta pública; só grandes empresas</td></tr>
+            <tr><td>Restrito (144-A)</td><td>Secundárias</td><td>Não exige adaptação à SEC</td><td>Investidores institucionais qualificados</td><td>Mínimo US$ 100 mi</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="sub-section">
+      <p class="sub-title">BDRs — Brazilian Depositary Receipts</p>
+      <ul class="items">
+        <li>Certificados de depósito emitidos e negociados no Brasil; lastro em valores mobiliários de companhias estrangeiras</li>
+        <li>Emissão e controle obedecem normas do CMN e CVM</li>
+      </ul>
+      <table class="mini-table" style="margin-top:0.5rem">
+        <thead><tr><th>Tipo</th><th>Ações</th><th>Contabilidade</th><th>Onde Negocia</th></tr></thead>
+        <tbody>
+          <tr><td>Nível I</td><td>Secundárias</td><td>Não adapta</td><td>Mercado ou balcão</td></tr>
+          <tr><td>Nível II</td><td>Secundárias</td><td>Adapta</td><td>Balcão ou bolsas</td></tr>
+          <tr><td>Nível III</td><td>Primárias ou secundárias</td><td>Adapta (maiores exigências)</td><td>Balcão ou bolsas</td></tr>
+          <tr><td>Patrocinado</td><td>—</td><td>Conforme nível (I, II ou III)</td><td>Balcão ou bolsas</td></tr>
+          <tr><td>Não Patrocinado</td><td>—</td><td>Somente nível I</td><td>Somente balcão</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<footer>Mercado de Capitais · 1º Bim 2026 · Notas de aula — 13/03 a 06/05</footer>
+
+</body>
+</html>
